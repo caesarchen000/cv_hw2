@@ -12,6 +12,8 @@ import argparse
 import numpy as np
 import torch
 import torch.nn as nn
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from datetime import datetime
 

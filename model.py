@@ -38,15 +38,34 @@ class MyNet(nn.Module):
             nn.Conv2d(128, 256, kernel_size=3, stride=1, padding=1, bias=False),
             nn.BatchNorm2d(256),
             nn.ReLU(inplace=True),
+            nn.Conv2d(256, 256, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(256),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(256, 256, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(256),
+            nn.ReLU(inplace=True),
             nn.MaxPool2d(kernel_size=2, stride=2),   # 8 -> 4
+
+            nn.Conv2d(256, 512, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(512),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(512, 512, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(512),
+            nn.ReLU(inplace=True),
         )
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(256 * 4 * 4, 512),
+            nn.Linear(512 * 4 * 4, 1024),
+            nn.BatchNorm1d(1024),
             nn.ReLU(inplace=True),
             nn.Dropout(p=0.5),
-            nn.Linear(512, 10)
+            nn.Linear(1024, 10),
         )
+        for m in self.modules():
+            if isinstance(m, (nn.Conv2d, nn.Linear)):
+                nn.init.kaiming_normal_(m.weight, nonlinearity='relu')
+                if getattr(m, 'bias', None) is not None:
+                    nn.init.zeros_(m.bias)
 
     def forward(self, x):
 
@@ -85,9 +104,24 @@ class ResNet18(nn.Module):
         self.resnet.conv1 = nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)
         self.resnet.maxpool = nn.Identity()
 
-        # (batch_size, 512)
-        self.resnet.fc = nn.Linear(self.resnet.fc.in_features, 10)
-        # (batch_size, 10)
+        # Strong head: 512 -> 2048 -> 512 -> 10 with BN (still resnet.fc; forward unchanged).
+        in_dim = self.resnet.fc.in_features
+        self.resnet.fc = nn.Sequential(
+            nn.Linear(in_dim, 2048),
+            nn.BatchNorm1d(2048),
+            nn.ReLU(inplace=True),
+            nn.Dropout(p=0.4),
+            nn.Linear(2048, 512),
+            nn.BatchNorm1d(512),
+            nn.ReLU(inplace=True),
+            nn.Dropout(p=0.25),
+            nn.Linear(512, 10),
+        )
+        for m in self.resnet.fc.modules():
+            if isinstance(m, nn.Linear):
+                nn.init.kaiming_normal_(m.weight, nonlinearity='relu')
+                if m.bias is not None:
+                    nn.init.constant_(m.bias, 0)
 
         ############################## TODO End ###############################
 

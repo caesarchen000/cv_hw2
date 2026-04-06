@@ -15,11 +15,11 @@
 exp_name = 'default'  # name of experiment
 
 # Model Options
-model_type = 'resnet18'  # 'mynet' or 'resnet18'
+model_type = 'mynet'  # 'mynet' or 'resnet18'
 
 # Learning Options
-epochs = 30                # train how many epochs
+epochs = 65                # a bit longer; final epochs often settle val acc
 batch_size = 128            # batch size for dataloader 
 use_adam = False           # Adam or SGD optimizer
-lr = 1e-4                 # learning rate
-milestones = [16, 32, 45]  # reduce learning rate at 'milestones' epochs
+lr = 1e-2                 # learning rate
+milestones = [20, 40, 52]  # match epoch count; extra decays for a low-LR finish

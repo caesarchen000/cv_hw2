@@ -37,8 +37,9 @@ def get_dataloader(
             transforms.RandomCrop(32, padding=4),
             transforms.RandomHorizontalFlip(p=0.5),
             transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.02),
-            ##### TODO: Data Augmentation End #####
             transforms.ToTensor(),
+            transforms.RandomErasing(p=0.25, scale=(0.02, 0.12), ratio=(0.3, 3.3)),
+            ##### TODO: Data Augmentation End #####
             transforms.Normalize(mean=[0.485, 0.456, 0.406],
                                  std=[0.229, 0.224, 0.225])
         ])
@@ -57,8 +58,8 @@ def get_dataloader(
     dataloader = DataLoader(dataset,
                             batch_size=batch_size,
                             shuffle=(split=='train'),
-                            num_workers=10,
-                            pin_memory=False, 
+                            num_workers=20,
+                            pin_memory=True, 
                             drop_last=(split=='train'))
 
     return dataloader
